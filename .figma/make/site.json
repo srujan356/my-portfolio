@@ -1,0 +1,11 @@
+{
+  "title": "Gundoju Srujan Sai — Product Designer",
+  "description": "Product designer turning tangled workflows into clear decisions. UX research, information architecture, interaction design, and AI product experiences.",
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}
