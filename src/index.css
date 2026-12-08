@@ -1408,16 +1408,29 @@ html body .cursor-none-all * {
 @supports (animation-timeline: view()) {
   .home-motion-section-frame {
     animation: home-section-fade 1ms linear both;
-    animation-range: entry 0% exit 100%;
+    /* No animation-range: a view timeline defaults to cover 0% -> cover 100%,
+       which is entry-start to exit-end. The production minifier rewrites the
+       equivalent `entry 0% exit 100%` as `entry exit 0%` and ends the fade
+       when the section top reaches the viewport top instead of when it leaves. */
     animation-timeline: --home-section;
     will-change: opacity, transform;
   }
 
-  /* The complete single-column project remains readable without shared-section fading. */
+  /* Selected Work is read in place, so it opts out of the shared chapter fade
+     at every width. The fade was dimming the card and copy while the lower
+     half of the project was still on screen. */
+  #work .home-motion-section-frame {
+    animation-name: none;
+    opacity: 1;
+    transform: none;
+    will-change: auto;
+  }
+
   @media (max-width: 1023px) {
-    #work .home-motion-section-frame {
-      animation-name: none;
-      opacity: 1;
+    /* Stacked layout: the card and its copy share normal flow, so drop the
+       depth drift that could slide the card over the text while scrolling. */
+    #work .home-parallax-depth {
+      animation: none;
       transform: none;
       will-change: auto;
     }
@@ -1425,13 +1438,14 @@ html body .cursor-none-all * {
 
   #contact .home-motion-section-frame {
     animation-name: home-footer-fade;
-    animation-range: entry 0% contain 100%;
+    /* Kept in a custom property so the minifier cannot rewrite the shorthand. */
+    --home-footer-range: entry 0% contain 100%;
+    animation-range: var(--home-footer-range);
     will-change: opacity;
   }
 
   .home-parallax-depth {
     animation: home-depth-drift 1ms linear both;
-    animation-range: entry 0% exit 100%;
     animation-timeline: --home-section;
   }
 
