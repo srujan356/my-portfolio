@@ -989,12 +989,6 @@ html.page-transitioning {
   will-change: transform;
 }
 
-/* Decorative loop pauses while the visitor is reading or tabbing through the hero. */
-.home-hero-section:hover .hero-flow-card,
-.home-hero-section:focus-within .hero-flow-card {
-  animation-play-state: paused;
-}
-
 @media (prefers-reduced-motion: reduce) {
   .hero-flow-card {
     animation-play-state: paused;
@@ -1416,34 +1410,6 @@ html body .cursor-none-all * {
     will-change: opacity, transform;
   }
 
-  /* Selected Work is read in place, so it opts out of the shared chapter fade
-     at every width. The fade was dimming the card and copy while the lower
-     half of the project was still on screen. */
-  #work .home-motion-section-frame {
-    animation-name: none;
-    opacity: 1;
-    transform: none;
-    will-change: auto;
-  }
-
-  @media (max-width: 1023px) {
-    /* Stacked layout: the card and its copy share normal flow, so drop the
-       depth drift that could slide the card over the text while scrolling. */
-    #work .home-parallax-depth {
-      animation: none;
-      transform: none;
-      will-change: auto;
-    }
-  }
-
-  #contact .home-motion-section-frame {
-    animation-name: home-footer-fade;
-    /* Kept in a custom property so the minifier cannot rewrite the shorthand. */
-    --home-footer-range: entry 0% contain 100%;
-    animation-range: var(--home-footer-range);
-    will-change: opacity;
-  }
-
   .home-parallax-depth {
     animation: home-depth-drift 1ms linear both;
     animation-timeline: --home-section;
@@ -1498,21 +1464,6 @@ html body .cursor-none-all * {
   }
 }
 
-@keyframes home-footer-fade {
-  0% {
-    opacity: 0.22;
-  }
-
-  18%,
-  74% {
-    opacity: 1;
-  }
-
-  100% {
-    opacity: 0.3;
-  }
-}
-
 @keyframes home-depth-drift {
   0% {
     transform: translate3d(0, calc(var(--home-depth) * 64px), 0);
@@ -1521,6 +1472,33 @@ html body .cursor-none-all * {
   100% {
     transform: translate3d(0, calc(var(--home-depth) * -64px), 0);
   }
+}
+
+/* Selected Work and Contact are read in place: no scroll-linked fade, drift or
+   reveal in either scroll direction, at any width. Hover and pointer
+   micro-interactions inside these sections are untouched. */
+#work .home-motion-section-frame,
+#contact .home-motion-section-frame {
+  animation: none;
+  opacity: 1;
+  transform: none;
+  will-change: auto;
+}
+
+#work .home-parallax-depth,
+#contact .home-parallax-depth {
+  animation: none;
+  transform: none;
+  will-change: auto;
+}
+
+#work .reveal-fade,
+#contact .reveal-fade,
+#work .reveal-line > span,
+#contact .reveal-line > span {
+  opacity: 1;
+  transform: none;
+  transition: none;
 }
 
 @keyframes home-strip-drift {

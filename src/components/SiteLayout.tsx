@@ -340,7 +340,7 @@ export default function SiteLayout() {
                 fontSize={128}
                 strokeWidth={1.4}
                 text="G SRUJAN SAI"
-                trigger="in-view"
+                trigger="mount"
                 duration={1.5}
                 stagger={0.08}
                 drainOnHover
