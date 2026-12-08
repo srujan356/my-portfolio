@@ -2831,37 +2831,45 @@ section.story-section--reduced {
     color: #8b9aff;
   }
 
+  /* Four steps keep the desktop 2x2 shape on phones. Only the active card
+     carries body copy, so all four fit the pinned stage instead of stacking
+     into rows that clip their text. */
   .story-approach-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-rows: max-content;
     align-content: center;
     gap: 8px;
   }
 
   .story-approach-card {
     min-height: 0;
-    padding: 13px 15px;
+    padding: 11px 12px;
+    border-radius: 24px;
   }
 
-  .story-approach-card.is-past .story-approach-body,
-  .story-approach-card.is-past .story-approach-icon-wrap {
+  .story-approach-card .story-approach-top {
     display: none;
   }
 
-  .story-approach-card.is-past .story-approach-top {
-    margin-bottom: 4px;
-  }
-
-  .story-approach-card.is-past .story-approach-title {
-    font-size: 15px;
-  }
-
   .story-approach-title {
-    font-size: 17px;
+    font-size: 15px;
+    line-height: 1.18;
   }
 
   .story-approach-body {
+    display: none;
+    padding-right: 0;
+  }
+
+  .story-approach-card.is-current .story-approach-body {
+    display: block;
+    margin-top: 8px;
     font-size: 12px;
-    line-height: 1.45;
+    line-height: 1.4;
+  }
+
+  .story-approach-icon-wrap {
+    display: none;
   }
 
   .story-reduced-wrap {
@@ -2885,6 +2893,24 @@ section.story-section--reduced {
   .story-reduced-beats {
     margin-top: 30px;
     gap: 24px;
+  }
+}
+
+/* The pinned story owns the whole phone screen; the fixed social rail would sit
+   on top of its lower card row. */
+@media (max-width: 639px) {
+  nav[aria-label="Social links"].story-social-hidden {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+}
+
+/* Short or very narrow phones: the loop still fits when the active card drops
+   its body copy as well. */
+@media (max-width: 359px), (max-width: 639px) and (max-height: 600px) {
+  .story-approach-card.is-current .story-approach-body {
+    display: none;
   }
 }
 

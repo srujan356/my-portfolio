@@ -36,6 +36,9 @@ export default function SiteLayout() {
   // On the case study, the ambient dot field only appears once the white content
   // section has scrolled up — the full-image hero stays clean.
   const [caseDotField, setCaseDotField] = useState(false);
+  // On phones the pinned story fills the screen and its card grid sits where the
+  // floating social rail lives, so the rail steps aside while the story is up.
+  const [storyInView, setStoryInView] = useState(false);
 
   useLayoutEffect(() => {
     if (!isSafeNavRoute) return;
@@ -83,6 +86,20 @@ export default function SiteLayout() {
     targets.forEach((el) => observer.observe(el));
     return () => observer.disconnect();
   }, [pathname, introVisible]);
+
+  useEffect(() => {
+    const section = document.querySelector(".story-section");
+    if (!section) {
+      setStoryInView(false);
+      return;
+    }
+    const observer = new IntersectionObserver(
+      ([entry]) => setStoryInView(entry.isIntersecting),
+      { rootMargin: "-10% 0px -10% 0px", threshold: 0 },
+    );
+    observer.observe(section);
+    return () => observer.disconnect();
+  }, [pathname]);
 
   // Opening the menu is a deliberate state; changing screens resets it, so it
   // is opened again deliberately on the next page.
@@ -176,7 +193,7 @@ export default function SiteLayout() {
             />
           </div>
         )}
-        {isCvRoute ? null : <FloatingSocialLinks inert={introVisible} />}
+        {isCvRoute ? null : <FloatingSocialLinks inert={introVisible} storyActive={storyInView} />}
         <header
           inert={introVisible}
           className={[
@@ -361,7 +378,7 @@ export default function SiteLayout() {
   );
 }
 
-function FloatingSocialLinks({ inert }: { inert?: boolean }) {
+function FloatingSocialLinks({ inert, storyActive }: { inert?: boolean; storyActive?: boolean }) {
   const items = [
     {
       label: "LinkedIn",
@@ -399,7 +416,7 @@ function FloatingSocialLinks({ inert }: { inert?: boolean }) {
   return (
     <nav
       aria-label="Social links"
-      className="fixed bottom-24 left-2 z-[105] flex flex-col gap-3"
+      className={`fixed bottom-24 left-2 z-[105] flex flex-col gap-3 ${storyActive ? "story-social-hidden" : ""}`}
       inert={inert}
     >
       {items.map((item) => (
