@@ -18,6 +18,7 @@ type CursorContextType = {
   isPointer: boolean;
   isDown: boolean;
   isOnBlue: boolean;
+  cursorEnabled: boolean;
   containerRef: React.RefObject<HTMLDivElement | null>;
   cursorRef: React.RefObject<HTMLDivElement | null>;
 };
@@ -33,6 +34,14 @@ const useCursor = (): CursorContextType => {
   }
   return context;
 };
+
+type SourceCapabilitiesMouseEvent = MouseEvent & {
+  sourceCapabilities?: { firesTouchEvents?: boolean } | null;
+};
+
+function isTouchGeneratedMouseEvent(event: MouseEvent): boolean {
+  return (event as SourceCapabilitiesMouseEvent).sourceCapabilities?.firesTouchEvents === true;
+}
 
 function isBlueColor(value: string): boolean {
   const match = value.match(/rgba?\(\s*([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)(?:[,/\s]+([\d.]+))?\s*\)/i);
@@ -56,6 +65,16 @@ function isBlueSurface(target: EventTarget | null, parent: HTMLElement): boolean
     element = element.parentElement;
   }
   return false;
+}
+
+const CURSOR_QUERY = '(hover: hover) and (pointer: fine)';
+
+function getCursorSupport(): boolean {
+  return (
+    typeof window !== 'undefined' &&
+    typeof window.matchMedia === 'function' &&
+    window.matchMedia(CURSOR_QUERY).matches
+  );
 }
 
 const INTERACTIVE_SELECTOR = [
@@ -82,15 +101,43 @@ function CursorProvider({ ref, children, ...props }: CursorProviderProps) {
   const [isPointer, setIsPointer] = React.useState(false);
   const [isDown, setIsDown] = React.useState(false);
   const [isOnBlue, setIsOnBlue] = React.useState(false);
+  const [cursorEnabled, setCursorEnabled] = React.useState(getCursorSupport);
   const containerRef = React.useRef<HTMLDivElement>(null);
   const cursorRef = React.useRef<HTMLDivElement>(null);
   React.useImperativeHandle(ref, () => containerRef.current as HTMLDivElement);
 
   React.useEffect(() => {
-    if (!containerRef.current) return;
+    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return;
 
-    const parent = containerRef.current.parentElement;
+    const query = window.matchMedia(CURSOR_QUERY);
+    const updateCursorSupport = () => {
+      setCursorEnabled(query.matches);
+      if (!query.matches) {
+        setIsActive(false);
+        setIsPointer(false);
+        setIsDown(false);
+        setIsOnBlue(false);
+      }
+    };
+
+    updateCursorSupport();
+    query.addEventListener('change', updateCursorSupport);
+    return () => query.removeEventListener('change', updateCursorSupport);
+  }, []);
+
+  React.useEffect(() => {
+    const parent = containerRef.current?.parentElement;
     if (!parent) return;
+
+    if (!cursorEnabled) {
+      parent.classList.remove('cursor-none-all');
+      if (parent.style.cursor === 'none') parent.style.cursor = '';
+      setIsActive(false);
+      setIsPointer(false);
+      setIsDown(false);
+      setIsOnBlue(false);
+      return;
+    }
 
     const previousPosition = parent.style.position;
     const previousCursor = parent.style.cursor;
@@ -118,7 +165,11 @@ function CursorProvider({ ref, children, ...props }: CursorProviderProps) {
       setIsOnBlue(isBlueSurface(event.target, parent));
     };
 
+    // Touch-originated compatibility mouse events must never create or move the custom cursor.
+    let recentTouchUntil = 0;
+
     const handleMouseMove = (event: MouseEvent) => {
+      if (recentTouchUntil > Date.now() || isTouchGeneratedMouseEvent(event)) return;
       // Cursor is position:fixed; use viewport coords so scrolling never drags it up/down.
       setCursorPos({ x: event.clientX, y: event.clientY });
       setIsActive(true);
@@ -135,13 +186,28 @@ function CursorProvider({ ref, children, ...props }: CursorProviderProps) {
     };
 
     const handleMouseDown = (event: MouseEvent) => {
+      if (recentTouchUntil > Date.now() || isTouchGeneratedMouseEvent(event)) return;
       setIsDown(true);
       setIsActive(true);
       hideNativeCursor();
       updatePointerKind(event);
     };
 
-    const handleMouseUp = () => setIsDown(false);
+    const handlePointerDown = (event: PointerEvent) => {
+      if (event.pointerType !== 'mouse') {
+        // Browsers may synthesize mouse events after touch; ignore that compatibility sequence.
+        if (event.pointerType) recentTouchUntil = Date.now() + 1000;
+        setIsActive(false);
+        setIsPointer(false);
+        setIsDown(false);
+        setIsOnBlue(false);
+        restoreNativeCursor();
+        return;
+      }
+      handleMouseDown(event);
+    };
+
+    const handlePointerUp = () => setIsDown(false);
     const handleBlur = () => {
       setIsDown(false);
       setIsPointer(false);
@@ -151,27 +217,27 @@ function CursorProvider({ ref, children, ...props }: CursorProviderProps) {
     parent.addEventListener('mousemove', handleMouseMove);
     parent.addEventListener('mouseleave', handleMouseLeave);
     parent.addEventListener('mousedown', handleMouseDown);
-    parent.addEventListener('pointerdown', handleMouseDown as EventListener);
-    document.addEventListener('mouseup', handleMouseUp);
-    document.addEventListener('pointerup', handleMouseUp);
+    parent.addEventListener('pointerdown', handlePointerDown);
+    document.addEventListener('mouseup', handlePointerUp);
+    document.addEventListener('pointerup', handlePointerUp);
     window.addEventListener('blur', handleBlur);
 
     return () => {
       parent.removeEventListener('mousemove', handleMouseMove);
       parent.removeEventListener('mouseleave', handleMouseLeave);
       parent.removeEventListener('mousedown', handleMouseDown);
-      parent.removeEventListener('pointerdown', handleMouseDown as EventListener);
-      document.removeEventListener('mouseup', handleMouseUp);
-      document.removeEventListener('pointerup', handleMouseUp);
+      parent.removeEventListener('pointerdown', handlePointerDown);
+      document.removeEventListener('mouseup', handlePointerUp);
+      document.removeEventListener('pointerup', handlePointerUp);
       window.removeEventListener('blur', handleBlur);
       restoreNativeCursor();
       parent.style.position = previousPosition;
     };
-  }, []);
+  }, [cursorEnabled]);
 
   return (
     <CursorContext.Provider
-      value={{ cursorPos, isActive, isPointer, isDown, isOnBlue, containerRef, cursorRef }}
+      value={{ cursorPos, isActive, isPointer, isDown, isOnBlue, cursorEnabled, containerRef, cursorRef }}
     >
       <div ref={containerRef} data-slot="cursor-provider" {...props}>
         {children}
@@ -185,8 +251,10 @@ type CursorProps = HTMLMotionProps<'div'> & {
 };
 
 function Cursor({ ref, children, className, style, ...props }: CursorProps) {
-  const { cursorPos, isActive, isPointer, isDown, isOnBlue, cursorRef } = useCursor();
+  const { cursorPos, isActive, isPointer, isDown, isOnBlue, cursorEnabled, cursorRef } = useCursor();
   React.useImperativeHandle(ref, () => cursorRef.current as HTMLDivElement);
+
+  if (!cursorEnabled) return null;
 
   return (
     <AnimatePresence>
@@ -272,7 +340,7 @@ function CursorFollow({
   transition = { stiffness: 500, damping: 50, bounce: 0 },
   ...props
 }: CursorFollowProps) {
-  const { cursorPos, isActive, isDown, cursorRef } = useCursor();
+  const { cursorPos, isActive, isDown, cursorEnabled, cursorRef } = useCursor();
   const cursorFollowRef = React.useRef<HTMLDivElement>(null);
   React.useImperativeHandle(
     ref,
@@ -328,6 +396,7 @@ function CursorFollow({
   }, [align, sideOffset]);
 
   React.useEffect(() => {
+    if (!cursorEnabled) return;
     const offset = calculateOffset();
     const cursorRect = cursorRef.current?.getBoundingClientRect();
     const cursorWidth = cursorRect?.width ?? 20;
@@ -335,7 +404,9 @@ function CursorFollow({
 
     x.set(cursorPos.x - offset.x + cursorWidth / 2);
     y.set(cursorPos.y - offset.y + cursorHeight / 2);
-  }, [calculateOffset, cursorPos, cursorRef, x, y]);
+  }, [calculateOffset, cursorEnabled, cursorPos, cursorRef, x, y]);
+
+  if (!cursorEnabled) return null;
 
   return (
     <AnimatePresence>

@@ -1413,6 +1413,22 @@ html body .cursor-none-all * {
     will-change: opacity, transform;
   }
 
+  /* The complete single-column project remains readable without shared-section fading. */
+  @media (max-width: 1023px) {
+    #work .home-motion-section-frame {
+      animation-name: none;
+      opacity: 1;
+      transform: none;
+      will-change: auto;
+    }
+  }
+
+  #contact .home-motion-section-frame {
+    animation-name: home-footer-fade;
+    animation-range: entry 0% contain 100%;
+    will-change: opacity;
+  }
+
   .home-parallax-depth {
     animation: home-depth-drift 1ms linear both;
     animation-range: entry 0% exit 100%;
@@ -1465,6 +1481,21 @@ html body .cursor-none-all * {
   100% {
     opacity: 0.3;
     transform: translate3d(0, -48px, 0);
+  }
+}
+
+@keyframes home-footer-fade {
+  0% {
+    opacity: 0.22;
+  }
+
+  18%,
+  74% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0.3;
   }
 }
 
@@ -2382,6 +2413,10 @@ section.story-section {
   top: 86px;
   left: 50%;
   z-index: 30;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
   padding: 9px 15px;
   border-radius: 999px;
   background: #3954ff;
@@ -2528,6 +2563,12 @@ section.story-section--reduced {
   }
   to {
     opacity: 1;
+  }
+}
+
+@media (max-width: 374px) {
+  [role="tablist"][aria-label="Decision loop stages"] [role="tab"] .type-h4 {
+    font-size: 18px;
   }
 }
 
@@ -2771,6 +2812,8 @@ section.story-section--reduced {
     display: inline-flex;
     align-items: center;
     gap: 6px;
+    min-height: 44px;
+    min-width: 44px;
     padding: 0;
     border: 0;
     background: none;
@@ -3205,4 +3248,50 @@ section.story-section--reduced {
   .site-nav-pill { height: 48px; }
   .site-nav-pill--actions { height: 48px; padding: 0 5px; }
   .site-nav-icon { width: 44px; height: 44px; }
+
+  #contact .home-motion-section-frame { padding-left: 3.5rem; }
+
+  .site-nav-pill--nav.is-open {
+    position: absolute;
+    top: 12px;
+    left: 16px;
+    right: 16px;
+    z-index: 45;
+    width: auto;
+    max-width: none;
+    height: auto;
+    min-height: 48px;
+    flex-direction: column;
+    align-items: stretch;
+    margin: 0;
+    padding: 8px;
+  }
+
+  .site-nav-pill--nav.is-open .site-nav-menu {
+    width: 44px;
+    opacity: 1;
+    align-self: flex-end;
+  }
+
+  .site-nav-pill--nav.is-open .site-nav-links {
+    grid-template-columns: 1fr;
+    width: 100%;
+    padding: 8px 0 4px;
+    transition: none;
+  }
+
+  .site-nav-pill--nav.is-open .site-nav-links-inner {
+    width: 100%;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 4px;
+    overflow: visible;
+  }
+
+  .site-nav-link {
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+    width: 100%;
+  }
 }

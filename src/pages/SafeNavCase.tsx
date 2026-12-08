@@ -181,7 +181,7 @@ export default function SafeNavCase() {
           <div aria-hidden="true" className="absolute inset-0 z-0 bg-gradient-to-b from-[#111315]/35 via-[#111315]/35 to-[#111315]/95" />
           <div className="relative z-10 w-full text-white" data-reveal>
             <div className="type-meta mb-16 flex items-center justify-between text-white/75">
-              <Link className="inline-flex items-center gap-3" to={{ pathname: '/', hash: '#top' }}>
+              <Link className="inline-flex min-h-11 items-center gap-3" to={{ pathname: '/', hash: '#top' }}>
                 <Arrow className="-scale-x-100 brightness-0 invert" raw="right" size={15} src={`${assetPathPrefix}/2f239.svg`} />
                 <span>Home</span>
               </Link>

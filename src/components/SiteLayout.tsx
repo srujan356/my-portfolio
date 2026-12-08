@@ -193,7 +193,7 @@ export default function SiteLayout() {
             <nav
               aria-label="Primary navigation"
               className={[
-                "site-nav-pill site-nav-pill--nav hidden md:flex",
+                "site-nav-pill site-nav-pill--nav flex",
                 navOpen ? "is-open" : "",
               ].join(" ")}
               ref={navRef}
@@ -406,7 +406,7 @@ function FloatingSocialLinks({ inert }: { inert?: boolean }) {
         <motion.a
           key={item.label}
           aria-label={item.label}
-          className="grid size-10 place-items-center rounded-full border border-[#d8ddd5] bg-white/90 text-[#121416] shadow-[0_8px_24px_-12px_rgba(17,19,21,.45)] backdrop-blur-sm transition hover:border-[#3954ff] hover:bg-[#3954ff] hover:text-white"
+          className="grid size-10 min-h-11 min-w-11 place-items-center rounded-full border border-[#d8ddd5] bg-white/90 text-[#121416] shadow-[0_8px_24px_-12px_rgba(17,19,21,.45)] backdrop-blur-sm transition hover:border-[#3954ff] hover:bg-[#3954ff] hover:text-white"
           href={item.href}
           rel={item.external ? "noreferrer" : undefined}
           target={item.external ? "_blank" : undefined}
