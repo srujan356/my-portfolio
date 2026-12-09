@@ -146,3 +146,7 @@
 
 # Keep the SafeNav hero PNG as a real binary in Git so Vercel does not serve a Git LFS pointer.
 public/assets/safenav-hero-reference.png -filter -diff -merge -text
+
+# Keep CV assets as real binaries in Git so Vercel does not serve Git LFS pointers.
+public/profile-photo.png -filter -diff -merge -text
+public/resume.pdf -filter -diff -merge -text
