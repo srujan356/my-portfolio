@@ -2998,6 +2998,22 @@ section.story-section--reduced {
 }
 .marq-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 
+/* Mobile hero gallery: two identical card rows scroll as one endless loop.
+   The two groups include their own end gap, so -50% lines up with the seam. */
+.home-mobile-hero-track {
+  animation: mobile-gallery-scroll 70s linear infinite;
+  will-change: transform;
+}
+
+@keyframes mobile-gallery-scroll {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(-50%, 0, 0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-mobile-hero-track { animation: none; }
+}
+
 .home-marquee .animate-marquee {
   position: relative;
   z-index: 4;

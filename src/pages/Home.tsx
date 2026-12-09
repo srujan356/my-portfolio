@@ -259,11 +259,7 @@ export default function Home() {
       frame = 0;
       const progress = Math.min(1, Math.max(0, window.scrollY / 720));
       layers.forEach((layer) => {
-        const depth = layer.classList.contains('home-mobile-hero-gallery')
-          ? 1.5
-          : layer.classList.contains('home-parallax-depth--3')
-            ? 2.5
-            : 1.25;
+        const depth = layer.classList.contains('home-parallax-depth--3') ? 2.5 : 1.25;
         const offset = (1 - progress * 2) * 32 * depth;
         layer.style.transform = `translate3d(0, ${offset}px, 0)`;
       });
@@ -291,7 +287,7 @@ export default function Home() {
         <div className="w-full px-6 py-12 md:px-[52.224px] md:py-[61.44px] lg:py-0">
           {/* Mobile / tablet: stacked layout */}
           <div className="flex flex-col gap-10 lg:hidden">
-            <div className="relative -top-5">
+            <div>
               <p className="type-eyebrow text-[#293ed2]">
                 Where complexity becomes a product decision.
               </p>
@@ -300,15 +296,25 @@ export default function Home() {
                 <span className="text-[#3954ff]">into clear decisions.</span>
               </h1>
             </div>
-            <div className="home-mobile-hero-gallery home-parallax-depth home-parallax-depth--3 -mx-6 flex gap-4 overflow-x-auto px-6 py-2 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-              {heroGalleryCards.map((card, index) => (
-                <div
-                  key={index}
-                  className="h-[180px] w-[164px] shrink-0 overflow-hidden rounded-[16px] bg-[#d9d9d9]"
-                >
-                  <img alt={card.alt} className="size-full object-cover" src={card.src} />
-                </div>
-              ))}
+            <div className="home-mobile-hero-gallery -mx-6 overflow-x-auto px-6 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+              <div className="home-mobile-hero-track flex w-max">
+                {[0, 1].map((copy) => (
+                  <div
+                    aria-hidden={copy === 1 ? true : undefined}
+                    className="flex shrink-0 gap-4 pr-4"
+                    key={copy}
+                  >
+                    {heroGalleryCards.map((card, index) => (
+                      <div
+                        key={index}
+                        className="h-[180px] w-[164px] shrink-0 overflow-hidden rounded-[16px] bg-[#d9d9d9]"
+                      >
+                        <img alt={copy === 1 ? "" : card.alt} className="size-full object-cover" src={card.src} />
+                      </div>
+                    ))}
+                  </div>
+                ))}
+              </div>
             </div>
             <HeroBio />
           </div>
