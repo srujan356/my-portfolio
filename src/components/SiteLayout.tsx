@@ -225,12 +225,21 @@ export default function SiteLayout() {
                 type="button"
               >
                 <svg aria-hidden="true" fill="none" height="16" viewBox="0 0 16 16" width="16">
-                  <path
-                    d="M2 4.5h12M2 8h12M2 11.5h12"
-                    stroke="currentColor"
-                    strokeLinecap="round"
-                    strokeWidth="1.7"
-                  />
+                  {navOpen ? (
+                    <path
+                      d="M3.2 3.2 12.8 12.8M12.8 3.2 3.2 12.8"
+                      stroke="currentColor"
+                      strokeLinecap="round"
+                      strokeWidth="1.7"
+                    />
+                  ) : (
+                    <path
+                      d="M2 4.5h12M2 8h12M2 11.5h12"
+                      stroke="currentColor"
+                      strokeLinecap="round"
+                      strokeWidth="1.7"
+                    />
+                  )}
                 </svg>
               </button>
 
